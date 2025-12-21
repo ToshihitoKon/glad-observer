@@ -1,0 +1,42 @@
+services:
+  nginx:
+    image: nginx:latest
+    ports:
+      - 8080:80
+    volumes:
+      - type: bind
+        source: ./nginx/nginx.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+
+  influxdb:
+    image: influxdb:2
+    ports:
+      - 8086:8086
+    volumes:
+      - type: bind
+        source: ./data/influxdb-data
+        target: /var/lib/influxdb2
+      # - type: bind
+      #   source: ./influxdb
+      #   target: /etc/influxdb2
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - type: bind
+        source: ./data/grafana-data
+        target: /var/lib/grafana
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command:
+      - --config=/etc/otel-collector-config.yaml
+    volumes:
+      - type: bind
+        source: ./otel-collector/otel-collector-config.yaml
+        target: /etc/otel-collector-config.yaml
+    ports:
+      - 4318:4318 # OTLP HTTP receiver
